@@ -1,85 +1,99 @@
+# Day-7: VS Code, Agent Hand-offs and Owner Approval
 
-# Day 9 – Capstone: Sweet Crumbs AI Team
+## Project: GreenLeaf Plant Nursery AI Workforce
 
-## Project Overview
-This project connects our Day 8 AI agent team to real-world services.
+### Overview
 
-The AI assistant helps Sweet Crumbs Home Bakery communicate with customers, process orders and maintain business records.
+This project demonstrates how to build a multi-step AI workflow
+using LangGraph, Groq and human-in-the-loop approval.
 
-## Features
-- Telegram chatbot for customer interaction.
-- AI-powered order handling.
-- Owner approval using Telegram buttons.
-- Google Sheets integration for storing orders.
-- Gmail integration for sending invoice copies.
-- Asynchronous execution using asyncio.
-- CSV fallback if Google Sheets fails.
+The system separates customer interaction from order processing.
+A plant order is saved only after the nursery owner approves it.
 
-## Architecture
+### Main Concepts
 
-Customer / Owner
-       |
-    Telegram
-       |
-     bot.py
-       |
-    team.py
-       |
-    agents.py
-       |
-    tools.py
-     /     \
-Google    Gmail
-Sheets    Invoice
+1. Moving from Google Colab to VS Code.
+2. Creating a Python virtual environment.
+3. Managing API keys using .env.
+4. Using .gitignore to protect secrets.
+5. Splitting work into separate agent roles.
+6. Passing information through shared graph state.
+7. Using checkpoints.
+8. Pausing and resuming workflows with interrupt().
+9. Implementing owner approval before saving orders.
 
-## Technologies Used
-- Python
-- LangChain / LangGraph
-- Telegram Bot API
-- Google Sheets API
-- Gmail SMTP
-- asyncio
-- gspread
+### Project Structure
 
-## Project Files
-| File | Responsibility |
-|---|---|
-| bot.py | Telegram communication and approval |
-| agents.py | Operations agent |
-| tools.py | Google Sheets and Gmail integration |
-| README.md | Project documentation |
+greenleaf-nursery/
+- app.py
+- graph.py
+- tools.py
+- requirements.txt
+- .env
+- .gitignore
+- data/
+- tests/
 
-## Setup
+### Agent Roles
 
-Install dependencies:
+**Sales & Support**
+- Receives the customer's plant order.
+- Extracts customer name, plant, quantity and pickup date.
+- Calculates the order total.
+- Prepares a draft order.
 
-```bash
-pip install python-telegram-bot gspread python-dotenv
-```
+**Owner Approval**
+- Displays the draft order.
+- Waits for the owner's yes/no decision.
+- Pauses the graph until a decision is received.
 
-Configure your `.env` file with:
-- GROQ_API_KEY
-- TELEGRAM_BOT_TOKEN
-- OWNER_CHAT_ID
-- SHEET_ID
-- GMAIL_ADDRESS
-- GMAIL_APP_PASSWORD
-- OWNER_EMAIL
+**Operations**
+- Saves the order only after approval.
+- Confirms the order to the customer.
 
-Place your Google service account file as `credentials.json`.
+### Plant Catalogue
 
-Run the application:
+| Plant | Price |
+|---|---:|
+| Snake Plant | Rs 450 |
+| Money Plant | Rs 150 |
+| Rose Plant | Rs 250 |
+| Tulsi Plant | Rs 80 |
+| Peace Lily | Rs 350 |
+| Areca Palm | Rs 550 |
+| Aloe Vera | Rs 120 |
+| Cactus | Rs 100 |
 
-```bash
-python bot.py
-```
+### Setup
 
-## Security
-Never upload `.env`, `credentials.json`, or `team.log` to GitHub.
+Create a virtual environment:
 
-## Learning Outcomes
-- Connecting AI agents to external services.
-- Telegram bot development.
-- Asynchronous Python programming.
-- Human-in-the-loop approval.
-- Google Sheets and Gmail integration.
+python -m venv .venv
+
+Activate it and install dependencies:
+
+pip install -r requirements.txt
+
+Add your Groq API key to .env.
+
+### Run
+
+python app.py
+
+### Order Storage
+
+Approved plant orders are stored in:
+
+data/orders.csv
+
+Rejected orders are not saved.
+
+### Learning Outcomes
+
+- Building LangGraph workflows.
+- Creating structured order models with Pydantic.
+- Passing data through shared state.
+- Using checkpointers.
+- Implementing interrupt and resume.
+- Building human-in-the-loop approval.
+- Separating Sales & Support and Operations.
